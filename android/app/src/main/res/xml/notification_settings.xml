@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<notification-settings>
+    <channel id="canal_smartwatch">
+        <name>Notificaciones Smartwatch</name>
+        <description>Canal para notificaciones Wear OS</description>
+        <importance>max</importance>
+        <visibility>public</visibility>
+        <category>message</category>
+        <sound>true</sound>
+        <vibration>true</vibration>
+        <lights>true</lights>
+    </channel>
+</notification-settings> 

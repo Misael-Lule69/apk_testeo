@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">testeo</string>
+    <string name="notification_channel_name">Notificaciones Smartwatch</string>
+    <string name="notification_channel_description">Canal para notificaciones Wear OS</string>
+</resources> 

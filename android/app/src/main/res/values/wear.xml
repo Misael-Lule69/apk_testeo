@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Configuración específica para Wear OS -->
+    <bool name="wear_enabled">true</bool>
+    <string name="wear_app_name">testeo</string>
+    <string name="wear_notification_title">Notificación Smartwatch</string>
+    <string name="wear_notification_text">Mensaje desde el teléfono</string>
+</resources> 
