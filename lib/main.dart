@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -48,46 +49,57 @@ class NotificationPage extends StatelessWidget {
   const NotificationPage({super.key});
 
   Future<void> _sendNotification() async {
-    // Configuración específica para Wear OS
-    final AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
-          'canal_smartwatch',
-          'Notificaciones Smartwatch',
-          channelDescription: 'Canal para notificaciones Wear OS',
-          importance: Importance.max,
-          priority: Priority.high,
-          ticker: 'notifiación',
-          playSound: true,
-          enableVibration: true,
-          visibility: NotificationVisibility.public,
-          category: AndroidNotificationCategory.message,
-          // Configuración específica para Wear OS
-          showWhen: true,
-          when: DateTime.now().millisecondsSinceEpoch,
-          // Configuración para que aparezca en el smartwatch
-          showProgress: false,
-          maxProgress: 0,
-          indeterminate: false,
-          // Configuración de vibración específica para Wear OS
-          vibrationPattern: Int64List.fromList([0, 250, 250, 250]),
-          // Configuración de LED
-          enableLights: true,
-          ledColor: Color.fromARGB(255, 255, 0, 0),
-          ledOnMs: 1000,
-          ledOffMs: 500,
-        );
+    // Usar método nativo para mejor compatibilidad con smartwatches
+    const platform = MethodChannel('com.example.testeo/notifications');
 
-    final NotificationDetails platformChannelSpecifics = NotificationDetails(
-      android: androidPlatformChannelSpecifics,
-    );
+    try {
+      await platform.invokeMethod('sendSmartwatchNotification', {
+        'title': '¡Notificación CMF Watch!',
+        'message':
+            'Esta notificación aparecerá en tu smartwatch Android Wear OS.',
+      });
+    } catch (e) {
+      // Fallback a notificación Flutter si el método nativo falla
+      final AndroidNotificationDetails androidPlatformChannelSpecifics =
+          AndroidNotificationDetails(
+            'canal_smartwatch',
+            'Notificaciones Smartwatch',
+            channelDescription: 'Canal para notificaciones Wear OS',
+            importance: Importance.max,
+            priority: Priority.high,
+            ticker: 'notificación',
+            playSound: true,
+            enableVibration: true,
+            visibility: NotificationVisibility.public,
+            category: AndroidNotificationCategory.message,
+            // Configuración específica para Wear OS
+            showWhen: true,
+            when: DateTime.now().millisecondsSinceEpoch,
+            // Configuración para que aparezca en el smartwatch
+            showProgress: false,
+            maxProgress: 0,
+            indeterminate: false,
+            // Configuración de vibración específica para Wear OS
+            vibrationPattern: Int64List.fromList([0, 250, 250, 250]),
+            // Configuración de LED
+            enableLights: true,
+            ledColor: Color.fromARGB(255, 255, 0, 0),
+            ledOnMs: 1000,
+            ledOffMs: 500,
+          );
 
-    await flutterLocalNotificationsPlugin.show(
-      0,
-      '¡Notificación Smartwatch!',
-      'Esta notificación aparecerá también en tu smartwatch Android Wear OS.',
-      platformChannelSpecifics,
-      payload: 'smartwatch_notification',
-    );
+      final NotificationDetails platformChannelSpecifics = NotificationDetails(
+        android: androidPlatformChannelSpecifics,
+      );
+
+      await flutterLocalNotificationsPlugin.show(
+        0,
+        '¡Notificación Smartwatch!',
+        'Esta notificación aparecerá también en tu smartwatch Android Wear OS.',
+        platformChannelSpecifics,
+        payload: 'smartwatch_notification',
+      );
+    }
   }
 
   @override

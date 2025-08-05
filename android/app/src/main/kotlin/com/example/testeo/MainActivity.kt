@@ -19,6 +19,9 @@ class MainActivity : FlutterActivity() {
         // Crear canal de notificación para Wear OS
         createNotificationChannel()
         
+        // Iniciar servicio de notificaciones
+        startNotificationService()
+        
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "createNotificationChannel" -> {
@@ -31,6 +34,12 @@ class MainActivity : FlutterActivity() {
                 }
                 "openNotificationSettings" -> {
                     openNotificationSettings()
+                    result.success(null)
+                }
+                "sendSmartwatchNotification" -> {
+                    val title = call.argument<String>("title") ?: "Notificación"
+                    val message = call.argument<String>("message") ?: "Mensaje desde el teléfono"
+                    sendSmartwatchNotification(title, message)
                     result.success(null)
                 }
                 else -> {
@@ -72,5 +81,33 @@ class MainActivity : FlutterActivity() {
             putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
         }
         startActivity(intent)
+    }
+    
+    private fun startNotificationService() {
+        try {
+            val serviceIntent = Intent(this, NotificationService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+        } catch (e: Exception) {
+            // Log error if needed
+        }
+    }
+    
+    private fun sendSmartwatchNotification(title: String, message: String) {
+        try {
+            val serviceIntent = Intent(this, NotificationService::class.java)
+            serviceIntent.putExtra("title", title)
+            serviceIntent.putExtra("message", message)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+        } catch (e: Exception) {
+            // Log error if needed
+        }
     }
 }
